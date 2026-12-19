@@ -1,4 +1,5 @@
 import type { CategoryKey } from './catalog.js';
+import { NORTECHIP_SCRIPTS } from './nortechip.js';
 
 export interface SeedScript {
   title: string;
@@ -141,96 +142,6 @@ Quer que eu reserve um horário pra você? É só responder "SIM" que eu cuido d
     name: 'Telefonia Móvel',
     icon: 'phone',
     color: 'green',
-    scripts: [
-      {
-        title: 'Portabilidade: mantendo o mesmo número',
-        category: 'venda',
-        objection: 'desconfianca',
-        pain: 'Medo de perder o número ou ficar sem linha na troca.',
-        trigger: 'Tenho medo de perder meu número.',
-        body: `Fica tranquilo(a), {{contato.nome}}! Na portabilidade *o seu número continua o mesmo*, é garantido pela Anatel.
-
-Funciona assim:
-1️⃣ Você recebe o chip novo
-2️⃣ A troca acontece em até 3 dias úteis
-3️⃣ Seu número atual segue funcionando até a hora da virada
-
-Você não fica nem um minuto sem linha. Quer que eu já inicie a sua portabilidade?`,
-        tags: ['portabilidade', 'segurança'],
-      },
-      {
-        title: 'Plano mais barato da concorrência',
-        category: 'negociacao',
-        objection: 'concorrente',
-        pain: 'Cliente acha que outra operadora entrega mais por menos.',
-        trigger: 'Na outra operadora é mais barato.',
-        body: `Faz sentido comparar, {{contato.nome}}! Só te peço pra olhar 3 pontos antes de decidir:
-
-📶 *Cobertura* onde você mais usa (casa e trabalho)
-📦 *Internet de verdade*: quantos GB ficam livres depois dos apps "grátis"
-💬 *Atendimento*: aqui você fala com gente, pelo WhatsApp
-
-Me manda o print da oferta que eu monto uma comparação honesta pra você.`,
-        tags: ['concorrência', 'comparativo'],
-      },
-      {
-        title: 'Vou pensar: criar urgência real',
-        category: 'followup',
-        objection: 'pensar',
-        pain: 'Cliente gostou mas adiou a decisão.',
-        trigger: 'Vou pensar e te falo.',
-        body: `Claro, {{contato.nome}}, decisão boa é decisão pensada 👍
-
-Só um aviso pra você considerar: o bônus de *{{bonus}}* vale para ativações até *{{prazo}}*. Depois disso o plano continua, mas sem o bônus.
-
-Ficou alguma dúvida que eu possa tirar agora pra te ajudar a decidir?`,
-        tags: ['urgência', 'bônus'],
-      },
-      {
-        title: 'Recarga atrasada: lembrete amigável',
-        category: 'cobranca',
-        pain: 'Linha prestes a ser suspensa por falta de pagamento.',
-        trigger: '(fatura vencida)',
-        body: `Oi, {{contato.nome}}! Tudo certo? 😊
-
-Seu plano *{{cliente.plano}}* venceu em {{cliente.vencimento}} e a linha pode ser suspensa nos próximos dias.
-
-Pra pagar agora é só usar o Pix abaixo ou responder aqui que eu te mando o boleto:
-🔑 {{pix}}
-
-Qualquer dificuldade, me chama que a gente resolve junto.`,
-        tags: ['pix', 'suspensão'],
-      },
-      {
-        title: 'Boas-vindas ao novo cliente',
-        category: 'posvenda',
-        pain: 'Cliente recém-ativado sem saber usar os benefícios.',
-        trigger: '(chip ativado)',
-        body: `Seja muito bem-vindo(a), {{contato.nome}}! 🎉 Seu chip *{{cliente.plano}}* já está ativo.
-
-3 dicas pra aproveitar desde já:
-📲 Salve este número, aqui é o seu atendimento direto
-📊 Consulte seu saldo a qualquer hora pelo app
-🎁 Indique um amigo e ganhe {{bonus}} na próxima fatura
-
-Qualquer coisa, é só chamar!`,
-        tags: ['onboarding', 'indicação'],
-      },
-      {
-        title: 'Não quero fidelidade',
-        category: 'negociacao',
-        objection: 'fidelidade',
-        pain: 'Cliente tem receio de ficar preso a um contrato.',
-        trigger: 'Não quero ficar preso a contrato.',
-        body: `Entendo perfeitamente, {{contato.nome}}. Ninguém gosta de se sentir preso.
-
-Temos duas opções pra você:
-🔓 *Sem fidelidade*: {{valor}} por mês, cancela quando quiser
-🎁 *Com 12 meses*: {{valor_fidelidade}} por mês + {{bonus}} de bônus
-
-A maioria escolhe a segunda porque a economia passa de R$ 100 no ano. Qual combina mais com você?`,
-        tags: ['contrato', 'escolha'],
-      },
-    ],
+    scripts: NORTECHIP_SCRIPTS,
   },
 ];

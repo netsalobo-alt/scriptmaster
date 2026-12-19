@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { SEED } from './seed.js';
+import { NORTECHIP_SCRIPTS, OLD_MOBILE_TITLES } from './nortechip.js';
 import { SEED_OBJECTIONS } from './catalog.js';
 
 const DATA_DIR = process.env.DATA_DIR || path.resolve(process.cwd(), 'data');
@@ -148,6 +149,7 @@ function seed() {
       }
     });
     setSetting('migration.omni_vars', '1');
+    setSetting('migration.nortechip', '1');
   });
   console.log('[scriptmaster] biblioteca inicial carregada');
 }
@@ -155,6 +157,7 @@ function seed() {
 function seedObjections() {
   const { n } = db.prepare('SELECT COUNT(*) AS n FROM objections').get() as { n: number };
   if (n > 0) return;
+  setSetting('migration.mobile_objections', '1');
   const ins = db.prepare('INSERT INTO objections (key, label, keywords, position) VALUES (?, ?, ?, ?)');
   tx(() => SEED_OBJECTIONS.forEach((o, i) => ins.run(o.key, o.label, o.keywords, i)));
 }
@@ -184,6 +187,55 @@ function migrateOmniVars() {
   });
 }
 
+/** Objeções de telefonia (cobertura, desconto, instalação) em bancos que já existiam. Não duplica rótulos. */
+function migrateMobileObjections() {
+  if (getSetting('migration.mobile_objections')) return;
+  const keys = ['cobertura', 'desconto', 'instalacao'];
+  const { max } = db.prepare('SELECT COALESCE(MAX(position), -1) AS max FROM objections').get() as { max: number };
+  const ins = db.prepare(
+    `INSERT INTO objections (key, label, keywords, position) SELECT ?, ?, ?, ?
+     WHERE NOT EXISTS (SELECT 1 FROM objections WHERE key = ? OR label = ? COLLATE NOCASE)`,
+  );
+  tx(() => {
+    SEED_OBJECTIONS.filter((o) => keys.includes(o.key)).forEach((o, i) => ins.run(o.key, o.label, o.keywords, max + 1 + i, o.key, o.label));
+    setSetting('migration.mobile_objections', '1');
+  });
+}
+
+/**
+ * Scripts do NorteChip 5G no segmento Telefonia Móvel (criado se não existir). Os scripts genéricos da primeira
+ * versão saem só se ninguém os editou; os do NorteChip entram sem repetir títulos. Roda uma vez só.
+ */
+function migrateNorteChip() {
+  if (getSetting('migration.nortechip')) return;
+  tx(() => {
+    let seg = db.prepare("SELECT id FROM segments WHERE name = 'Telefonia Móvel'").get() as { id: number } | undefined;
+    if (!seg) {
+      const { max } = db.prepare('SELECT COALESCE(MAX(position), -1) AS max FROM segments').get() as { max: number };
+      const r = db.prepare("INSERT INTO segments (name, icon, color, position) VALUES ('Telefonia Móvel', 'phone', 'green', ?)").run(max + 1);
+      seg = { id: Number(r.lastInsertRowid) };
+    }
+    const del = db.prepare('DELETE FROM scripts WHERE segment_id = ? AND title = ? AND updated_by IS NULL AND created_by IS NULL');
+    for (const t of OLD_MOBILE_TITLES) del.run(seg.id, t);
+    const has = db.prepare('SELECT 1 FROM scripts WHERE segment_id = ? AND title = ?');
+    const objectionOk = db.prepare('SELECT 1 FROM objections WHERE key = ?');
+    const ins = db.prepare(
+      'INSERT INTO scripts (segment_id, title, category, objection, pain, trigger, body, tags) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    );
+    let added = 0;
+    for (const sc of NORTECHIP_SCRIPTS) {
+      if (has.get(seg.id, sc.title)) continue;
+      const objection = sc.objection && objectionOk.get(sc.objection) ? sc.objection : null;
+      ins.run(seg.id, sc.title, sc.category, objection, sc.pain, sc.trigger, sc.body, JSON.stringify(sc.tags ?? []));
+      added++;
+    }
+    setSetting('migration.nortechip', '1');
+    console.log(`[scriptmaster] NorteChip: ${added} scripts em Telefonia Móvel`);
+  });
+}
+
 seed();
 seedObjections();
 migrateOmniVars();
+migrateMobileObjections();
+migrateNorteChip();

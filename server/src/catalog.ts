@@ -27,6 +27,9 @@ export const SEED_OBJECTIONS = [
   { key: 'insatisfeito', label: 'O serviço está ruim', keywords: 'ruim pessimo lento cai caindo instavel reclamar insatisfeito problema' },
   { key: 'sumiu', label: 'Cliente não responde', keywords: 'sumiu nao responde silencio vacuo visualizou' },
   { key: 'fidelidade', label: 'Não quero fidelidade', keywords: 'fidelidade multa contrato prazo carencia' },
+  { key: 'cobertura', label: 'O sinal não pega aqui', keywords: 'sinal cobertura pega rede area 4g 5g vivo antena' },
+  { key: 'desconto', label: 'Faz um desconto?', keywords: 'desconto abatimento mais barato reduzir promocao linhas quantidade' },
+  { key: 'instalacao', label: 'Não quero pagar instalação', keywords: 'instalacao taxa adesao gratis tecnico visita' },
 ];
 
 /**
