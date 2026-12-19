@@ -1,0 +1,13 @@
+{
+  "name": "scriptmaster",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ScriptMaster — biblioteca de scripts de atendimento por segmento, com busca, dores e objeções",
+  "workspaces": ["server", "web"],
+  "scripts": {
+    "dev": "npm run dev --workspace server & npm run dev --workspace web",
+    "build": "npm run build --workspace web && npm run build --workspace server",
+    "start": "npm run start --workspace server",
+    "typecheck": "npm run typecheck --workspace server && npm run typecheck --workspace web"
+  }
+}

@@ -1,0 +1,54 @@
+# Stack do Portainer (Docker Swarm + Traefik) – ScriptMaster em https://script.nortetelecom.net.br
+# Mesmo servidor e mesmo padrão das stacks M2, ChatAnalytics e Descomplica: rede Mosqueironet,
+# entrypoint websecure, certresolver letsencryptresolver. Não publica portas (o Traefik faz o HTTPS).
+# Passo a passo em docs/PORTAINER.md
+#
+# Variáveis (Portainer → Stacks → "Environment variables"):
+#   ADMIN_EMAIL     (obrigatória) e-mail do administrador criado na PRIMEIRA execução (banco sem usuários)
+#   ADMIN_PASSWORD  (obrigatória) senha desse administrador, mínimo 8 caracteres. Depois troque pelo próprio sistema
+#   ADMIN_NAME      (opcional)    nome exibido; padrão "Administrador"
+#   COMPANY_NAME    (opcional)    entra em {{empresa}} nos scripts; padrão "Norte Telecom"
+#   DOMINIO         (opcional)    padrão script.nortetelecom.net.br (o DNS precisa apontar para o servidor)
+#
+# O administrador só é criado com o banco vazio; mudar as variáveis depois não altera nada.
+services:
+  scriptmaster:
+    image: ghcr.io/netsalobo-alt/scriptmaster:latest
+    environment:
+      TZ: America/Belem
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Defina ADMIN_EMAIL nas variaveis da stack}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Defina ADMIN_PASSWORD nas variaveis da stack}
+      ADMIN_NAME: ${ADMIN_NAME:-Administrador}
+      COMPANY_NAME: ${COMPANY_NAME:-Norte Telecom}
+    volumes:
+      # banco SQLite (scriptmaster.db): scripts, usuários, objeções. NÃO apague este volume.
+      - scriptmaster_data:/data
+    networks:
+      - Mosqueironet
+    deploy:
+      # 1 réplica só: SQLite
+      replicas: 1
+      restart_policy:
+        condition: any
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.scriptmaster.rule=Host(`${DOMINIO:-script.nortetelecom.net.br}`)
+        - traefik.http.routers.scriptmaster.entrypoints=websecure
+        - traefik.http.routers.scriptmaster.tls=true
+        - traefik.http.routers.scriptmaster.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.scriptmaster.service=scriptmaster
+        - traefik.http.services.scriptmaster.loadbalancer.server.port=3400
+        - traefik.swarm.network=Mosqueironet
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  Mosqueironet:
+    external: true
+
+volumes:
+  scriptmaster_data:
+    name: scriptmaster_data
